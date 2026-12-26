@@ -16,6 +16,11 @@ class SettingFragment : PreferenceFragmentCompat() {
 
         initGms()
 
+        findPreference<Preference>("economy_mode")?.setOnPreferenceChangeListener { _, value ->
+            AppManager.mBlackBoxLoader.setEconomyMode(value == true)
+            true
+        }
+
         invalidHideState {
             val rootHidePreference: Preference = (findPreference("root_hide")!!)
             val hideRoot = AppManager.mBlackBoxLoader.hideRoot()
@@ -43,8 +48,6 @@ class SettingFragment : PreferenceFragmentCompat() {
             disableFlagSecurePreference.setDefaultValue(mDisableFlagSecure)
             disableFlagSecurePreference
         }
-
-        initSendLogs()
     }
 
     private fun initGms() {
@@ -84,28 +87,6 @@ class SettingFragment : PreferenceFragmentCompat() {
 
             toast(R.string.restart_module)
             return@setOnPreferenceChangeListener true
-        }
-    }
-    private fun initSendLogs() {
-        val sendLogsPreference: Preference? = findPreference("send_logs")
-        sendLogsPreference?.setOnPreferenceClickListener {
-            it.isEnabled = false
-            BlackBoxCore.get()
-                    .sendLogs(
-                            "Manual Log Upload from Settings",
-                            true,
-                            object : BlackBoxCore.LogSendListener {
-                                override fun onSuccess() {
-                                    activity?.runOnUiThread { sendLogsPreference.isEnabled = true }
-                                }
-
-                                override fun onFailure(error: String?) {
-                                    activity?.runOnUiThread { sendLogsPreference.isEnabled = true }
-                                }
-                            }
-                    )
-            toast("Sending logs... (Check notifications for status)")
-            true
         }
     }
 }

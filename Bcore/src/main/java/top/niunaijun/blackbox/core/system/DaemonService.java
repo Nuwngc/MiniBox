@@ -20,8 +20,8 @@ public class DaemonService extends Service {
     public static final String TAG = "DaemonService";
     private static final int NOTIFY_ID = BlackBoxCore.getHostPkg().hashCode();
     private static final String CHANNEL_ID = "blackbox_daemon_channel";
-    private static final String CHANNEL_NAME = "BlackBox Daemon Service";
-    private static final String CHANNEL_DESCRIPTION = "Keeps BlackBox core services running";
+    private static final String CHANNEL_NAME = "MiniBox chạy nền";
+    private static final String CHANNEL_DESCRIPTION = "Giữ MiniBox hoạt động khi chạy nền";
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -45,8 +45,7 @@ public class DaemonService extends Service {
         
         try {
             
-            Intent innerIntent = new Intent(this, DaemonInnerService.class);
-            startService(innerIntent);
+            
             
             
             if (BuildCompat.isOreo()) {
@@ -119,8 +118,8 @@ public class DaemonService extends Service {
     private Notification createNotification() {
         try {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("BlackBox Core")
-                .setContentText("Core services are running")
+                .setContentTitle("MiniBox")
+                .setContentText("Đang chạy nền")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)

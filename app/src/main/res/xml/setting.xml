@@ -14,11 +14,18 @@
 
 
         <SwitchPreferenceCompat
+                app:key="economy_mode"
+                android:defaultValue="true"
+                app:title="@string/economy_mode"
+                app:summary="@string/economy_mode_summary" />
+
+        <SwitchPreferenceCompat
                 app:key="root_hide"
                 app:title="@string/hide_root" />
 
         <SwitchPreferenceCompat
                 app:key="daemon_enable"
+                android:defaultValue="true"
                 app:title="@string/daemon_enable" />
 
         <SwitchPreferenceCompat
@@ -30,11 +37,6 @@
                 app:key="disable_flag_secure"
                 app:title="@string/disable_flag_secure"
                 app:summary="@string/disable_flag_secure_summary" />
-
-        <Preference
-                android:key="send_logs"
-                android:title="Send Logs"
-                android:summary="Upload debug logs to developer" />
 
     </PreferenceCategory>
 

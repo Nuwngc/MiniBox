@@ -348,6 +348,11 @@ class AppsFragment : Fragment() {
                                         }
                                     }
 
+                                    R.id.app_clone -> {
+                                        showLoading()
+                                        viewModel.cloneApk(data.packageName, userID)
+                                    }
+
                                     R.id.app_clear -> {
                                         clearApk(data)
                                     }

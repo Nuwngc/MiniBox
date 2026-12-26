@@ -98,8 +98,8 @@ public class ProxyVpnService extends VpnService {
         }
         
         return builder
-            .setContentTitle("BlackBox VPN Active")
-            .setContentText("Managing network access for sandboxed apps")
+            .setContentTitle("MiniBox: VPN đang bật")
+            .setContentText("Đang quản lý mạng cho ứng dụng bên trong")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .setPriority(Notification.PRIORITY_LOW)

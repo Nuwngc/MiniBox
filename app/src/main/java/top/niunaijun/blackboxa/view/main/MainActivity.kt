@@ -77,7 +77,7 @@ class MainActivity : LoadingActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Critical error in onCreate: ${e.message}")
             
-            showErrorDialog("Failed to initialize app: ${e.message}")
+            showErrorDialog("Không khởi động được ứng dụng: ${e.message}")
         }
     }
 
@@ -149,13 +149,13 @@ class MainActivity : LoadingActivity() {
     private fun showStoragePermissionDialog() {
         try {
             MaterialDialog(this).show {
-                title(text = "Storage Permission Required")
+                title(text = "Cần quyền truy cập bộ nhớ")
                 message(
                         text =
-                                "This app needs 'All Files Access' permission to properly run sandboxed apps. Without this permission, some apps may not work correctly.\n\nPlease grant permission in the next screen."
+                                "MiniBox cần quyền truy cập tất cả tệp để chạy ứng dụng bên trong. Thiếu quyền này, một số ứng dụng có thể không chạy đúng.\n\nHãy cấp quyền ở màn hình tiếp theo."
                 )
-                positiveButton(text = "Grant Permission") { openAllFilesAccessSettings() }
-                negativeButton(text = "Later") { Log.w(TAG, "User postponed storage permission") }
+                positiveButton(text = "Cấp quyền") { openAllFilesAccessSettings() }
+                negativeButton(text = "Để sau") { Log.w(TAG, "User postponed storage permission") }
                 cancelable(false)
             }
         } catch (e: Exception) {
@@ -236,9 +236,9 @@ class MainActivity : LoadingActivity() {
     private fun showErrorDialog(message: String) {
         try {
             MaterialDialog(this).show {
-                title(text = "Error")
+                title(text = "Lỗi")
                 message(text = message)
-                positiveButton(text = "OK") { finish() }
+                positiveButton(text = "Đồng ý") { finish() }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error showing error dialog: ${e.message}")
@@ -360,15 +360,15 @@ class MainActivity : LoadingActivity() {
     private fun updateUserRemark(userId: Int) {
         try {
             var remark =
-                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", "User $userId")
+                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", "Không gian $userId")
             if (remark.isNullOrEmpty()) {
-                remark = "User $userId"
+                remark = "Không gian $userId"
             }
 
             viewBinding.toolbarLayout.toolbar.subtitle = remark
         } catch (e: Exception) {
             Log.e(TAG, "Error updating user remark: ${e.message}")
-            viewBinding.toolbarLayout.toolbar.subtitle = "User $userId"
+            viewBinding.toolbarLayout.toolbar.subtitle = "Không gian $userId"
         }
     }
 
@@ -412,10 +412,6 @@ class MainActivity : LoadingActivity() {
                 }
                 R.id.main_setting -> {
                     SettingActivity.start(this)
-                }
-                R.id.main_tg -> {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/newblackboxa"))
-                    startActivity(intent)
                 }
                 R.id.fake_location -> {
                     

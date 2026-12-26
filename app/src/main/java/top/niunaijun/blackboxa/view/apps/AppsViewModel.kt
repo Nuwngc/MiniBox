@@ -67,6 +67,12 @@ class AppsViewModel(private val repo: AppsRepository) : BaseViewModel() {
         }
     }
 
+    fun cloneApk(packageName: String, userID: Int) {
+        launchOnUI {
+            repo.cloneApk(packageName, userID, resultLiveData)
+        }
+    }
+
     fun launchApk(packageName: String, userID: Int) {
         launchOnUI {
             repo.launchApk(packageName, userID, launchLiveData)

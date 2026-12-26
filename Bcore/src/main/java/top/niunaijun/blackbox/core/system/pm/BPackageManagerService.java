@@ -665,14 +665,14 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
 
             PackageInfo packageArchiveInfo = BlackBoxCore.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
             if (packageArchiveInfo == null) {
-                return result.installError("getPackageArchiveInfo error.Please check whether APK is normal.");
+                return result.installError("Không đọc được APK, file có thể bị hỏng.");
             }
 
             
             String packageName = packageArchiveInfo.packageName;
             String hostPackageName = BlackBoxCore.getHostPkg();
             if (packageName.equals(hostPackageName)) {
-                return result.installError("Cannot clone BlackBox app from within BlackBox. This would create infinite recursion and is not allowed for security reasons.");
+                return result.installError("Không thể nhân bản MiniBox bên trong chính nó.");
             }
             
             
@@ -686,11 +686,11 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             if (!support) {
                 String msg = packageArchiveInfo.applicationInfo.loadLabel(BlackBoxCore.getPackageManager()) + "[" + packageArchiveInfo.packageName + "]";
                 return result.installError(packageArchiveInfo.packageName,
-                        msg + "\n" + (BlackBoxCore.is64Bit() ? "The box does not support 32-bit Application" : "The box does not support 64-bit Application"));
+                        msg + "\n" + (BlackBoxCore.is64Bit() ? "Bản này không chạy được ứng dụng 32-bit" : "Bản này không chạy được ứng dụng 64-bit"));
             }
             PackageParser.Package aPackage = parserApk(apkFile.getAbsolutePath());
             if (aPackage == null) {
-                return result.installError("parser apk error.");
+                return result.installError("Lỗi phân tích APK.");
             }
             result.packageName = aPackage.packageName;
 
@@ -704,7 +704,7 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
 
             int i = BPackageInstallerService.get().installPackageAsUser(bPackageSettings, userId);
             if (i < 0) {
-                return result.installError("install apk error.");
+                return result.installError("Lỗi cài APK.");
             }
             synchronized (mPackages) {
                 bPackageSettings.setInstalled(true, userId);

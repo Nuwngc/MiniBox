@@ -9,6 +9,7 @@ import java.io.File
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.utils.AbiUtils
 import top.niunaijun.blackboxa.R
+import top.niunaijun.blackboxa.app.App
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.bean.InstalledAppBean
@@ -379,7 +380,7 @@ class AppsRepository {
                                             .getPackageArchiveInfo(source, 0)
                             if (packageInfo != null && packageInfo.packageName == hostPackageName) {
                                 resultLiveData.postValue(
-                                        "Cannot install BlackBox app from within BlackBox. This would create infinite recursion and is not allowed for security reasons."
+                                        "Không thể cài MiniBox vào bên trong chính nó."
                                 )
                                 return
                             }
@@ -408,7 +409,7 @@ class AppsRepository {
             scanUser()
         } catch (e: Exception) {
             Log.e(TAG, "Error installing APK: ${e.message}")
-            resultLiveData.postValue("Installation failed: ${e.message}")
+            resultLiveData.postValue("Cài đặt thất bại: ${e.message}")
         }
     }
 
@@ -420,12 +421,52 @@ class AppsRepository {
             resultLiveData.postValue(getString(R.string.uninstall_success))
         } catch (e: Exception) {
             Log.e(TAG, "Error uninstalling APK: ${e.message}")
-            resultLiveData.postValue("Uninstallation failed: ${e.message}")
+            resultLiveData.postValue("Gỡ cài đặt thất bại: ${e.message}")
+        }
+    }
+
+    fun cloneApk(packageName: String, userId: Int, resultLiveData: MutableLiveData<String>) {
+        var temp: File? = null
+        try {
+            val core = BlackBoxCore.get()
+            val ids = core.users.map { it.id }.sorted()
+            val target = ids.firstOrNull { !core.isInstalled(packageName, it) }
+                    ?: ((ids.maxOrNull() ?: -1) + 1)
+            val onHost = try {
+                BlackBoxCore.getPackageManager().getPackageInfo(packageName, 0)
+                true
+            } catch (e: Exception) {
+                false
+            }
+            val result = if (onHost) {
+                core.installPackageAsUser(packageName, target)
+            } else {
+                // Ứng dụng cài từ file: chép APK ra tệp tạm để không ghi đè lên chính nó
+                val source = core.getInstalledApplications(0, userId)
+                        .first { it.packageName == packageName }.sourceDir
+                val copy = File(App.getContext().cacheDir, "clone.apk")
+                temp = copy
+                File(source).copyTo(copy, overwrite = true)
+                core.installPackageAsUser(copy, target)
+            }
+            if (result.success) {
+                updateAppSortList(target, packageName, true)
+                scanUser()
+                resultLiveData.postValue(App.getContext().getString(R.string.clone_success, target))
+            } else {
+                resultLiveData.postValue(App.getContext().getString(R.string.clone_fail, result.msg))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error cloning APK: ${e.message}")
+            resultLiveData.postValue(App.getContext().getString(R.string.clone_fail, e.message))
+        } finally {
+            temp?.delete()
         }
     }
 
     fun launchApk(packageName: String, userId: Int, launchLiveData: MutableLiveData<Boolean>) {
         try {
+            AppManager.mBlackBoxLoader.stopOthers(packageName, userId)
             val result = BlackBoxCore.get().launchApk(packageName, userId)
             launchLiveData.postValue(result)
         } catch (e: Exception) {
@@ -440,7 +481,7 @@ class AppsRepository {
             resultLiveData.postValue(getString(R.string.clear_success))
         } catch (e: Exception) {
             Log.e(TAG, "Error clearing APK data: ${e.message}")
-            resultLiveData.postValue("Clear failed: ${e.message}")
+            resultLiveData.postValue("Xóa dữ liệu thất bại: ${e.message}")
         }
     }
 
