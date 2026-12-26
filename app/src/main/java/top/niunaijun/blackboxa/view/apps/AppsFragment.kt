@@ -133,22 +133,11 @@ class AppsFragment : Fragment() {
                 }
             })
 
-            val touchCallBack = AppsTouchCallBack { from, to ->
-                try {
-                    onItemMove(from, to)
-                    viewModel.updateSortLiveData.postValue(true)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error in touch callback: ${e.message}")
-                }
-            }
-
-            val itemTouchHelper = ItemTouchHelper(touchCallBack)
-            itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
 
             mAdapter.setItemClickListener { _, data, _ ->
                 try {
                     showLoading()
-                    viewModel.launchApk(data.packageName, userID)
+                    viewModel.launchApk(data.packageName, data.userId)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error launching app: ${e.message}")
                     hideLoading()
@@ -350,7 +339,7 @@ class AppsFragment : Fragment() {
 
                                     R.id.app_clone -> {
                                         showLoading()
-                                        viewModel.cloneApk(data.packageName, userID)
+                                        viewModel.cloneApk(data.packageName, data.userId)
                                     }
 
                                     R.id.app_clear -> {
@@ -362,7 +351,7 @@ class AppsFragment : Fragment() {
                                     }
 
                                     R.id.app_shortcut -> {
-                                        ShortcutUtil.createShortcut(requireContext(), userID, data)
+                                        ShortcutUtil.createShortcut(requireContext(), data.userId, data)
                                     }
                                 }
                                 return@setOnMenuItemClickListener true
@@ -459,7 +448,7 @@ class AppsFragment : Fragment() {
                 positiveButton(R.string.done) {
                     try {
                         showLoading()
-                        viewModel.unInstall(info.packageName, userID)
+                        viewModel.unInstall(info.packageName, info.userId)
                     } catch (e: Exception) {
                         Log.e(TAG, "Error uninstalling app: ${e.message}")
                         hideLoading()
@@ -480,7 +469,7 @@ class AppsFragment : Fragment() {
                 message(text = getString(R.string.app_stop_hint,info.name))
                 positiveButton(R.string.done) {
                     try {
-                        BlackBoxCore.get().stopPackage(info.packageName, userID)
+                        BlackBoxCore.get().stopPackage(info.packageName, info.userId)
                         toast(getString(R.string.is_stop,info.name))
                     } catch (e: Exception) {
                         Log.e(TAG, "Error stopping app: ${e.message}")
@@ -502,7 +491,7 @@ class AppsFragment : Fragment() {
                 positiveButton(R.string.done) {
                     try {
                         showLoading()
-                        viewModel.clearApkData(info.packageName, userID)
+                        viewModel.clearApkData(info.packageName, info.userId)
                     } catch (e: Exception) {
                         Log.e(TAG, "Error clearing app data: ${e.message}")
                         hideLoading()

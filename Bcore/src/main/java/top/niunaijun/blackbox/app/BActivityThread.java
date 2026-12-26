@@ -1196,6 +1196,7 @@ public class BActivityThread extends IBActivityThread.Stub {
     }
 
     private void onAfterApplicationOnCreate(String packageName, String processName, Application application) {
+        top.niunaijun.blackbox.utils.ScreenSnapshot.install(application, packageName, BActivityThread.getUserId());
         for (AppLifecycleCallback appLifecycleCallback : BlackBoxCore.get().getAppLifecycleCallbacks()) {
             appLifecycleCallback.afterApplicationOnCreate(packageName, processName, application, BActivityThread.getUserId());
         }

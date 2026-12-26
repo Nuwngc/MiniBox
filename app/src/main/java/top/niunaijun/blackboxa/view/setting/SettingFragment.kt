@@ -16,11 +16,6 @@ class SettingFragment : PreferenceFragmentCompat() {
 
         initGms()
 
-        findPreference<Preference>("economy_mode")?.setOnPreferenceChangeListener { _, value ->
-            AppManager.mBlackBoxLoader.setEconomyMode(value == true)
-            true
-        }
-
         invalidHideState {
             val rootHidePreference: Preference = (findPreference("root_hide")!!)
             val hideRoot = AppManager.mBlackBoxLoader.hideRoot()

@@ -106,7 +106,9 @@ class AppsRepository {
 
                         val isXpModule = false
 
-                        val info =
+                        val owner = owned[index].first
+                    val label = safeLoadAppLabel(applicationInfo).toString()
+                    val info =
                                 AppInfo(
                                         safeLoadAppLabel(installedApplication),
                                         safeLoadAppIcon(
@@ -180,73 +182,16 @@ class AppsRepository {
             Log.d(TAG, "getVmInstallList: userId=$userId, total users=${users.size}")
             users.forEach { user -> Log.d(TAG, "User: id=${user.id}, name=${user.name}") }
 
-            val sortListData = AppManager.mRemarkSharedPreferences.getString("AppList$userId", "")
-            val sortList = sortListData?.split(",")
 
             
-            var applicationList: List<ApplicationInfo>? = null
-            var retryCount = 0
-            val maxRetries = 3
-
-            while (applicationList == null && retryCount < maxRetries) {
-                try {
-                    applicationList = blackBoxCore.getInstalledApplications(0, userId)
-                    if (applicationList == null) {
-                        Log.w(
-                                TAG,
-                                "getVmInstallList: Attempt ${retryCount + 1} returned null, retrying..."
-                        )
-                        retryCount++
-                        Thread.sleep(100) 
-                    }
-                } catch (e: Exception) {
-                    Log.e(
-                            TAG,
-                            "getVmInstallList: Error getting applications on attempt ${retryCount + 1}: ${e.message}"
-                    )
-                    retryCount++
-                    if (retryCount < maxRetries) {
-                        Thread.sleep(200) 
-                    }
-                }
+            val owned = users.map { it.id }.sorted().flatMap { id ->
+                (blackBoxCore.getInstalledApplications(0, id) ?: emptyList()).map { id to it }
             }
-
-            
-            if (applicationList == null) {
-                Log.e(
-                        TAG,
-                        "getVmInstallList: applicationList is null for userId=$userId after $maxRetries attempts"
-                )
-                appsLiveData.postValue(emptyList())
-                return
-            }
-
-            
-            Log.d(
-                    TAG,
-                    "getVmInstallList: userId=$userId, applicationList.size=${applicationList.size}"
-            )
-            if (applicationList.isNotEmpty()) {
-                Log.d(TAG, "First app: ${applicationList.first().packageName}")
-            } else {
-                Log.w(TAG, "getVmInstallList: No applications found for userId=$userId")
-            }
+            val sortedApplicationList = owned.map { it.second }
 
             val appInfoList = mutableListOf<AppInfo>()
 
             
-            val sortedApplicationList =
-                    if (!sortList.isNullOrEmpty()) {
-                        try {
-                            applicationList.sortedWith(AppsSortComparator(sortList))
-                        } catch (e: Exception) {
-                            Log.e(TAG, "getVmInstallList: Error sorting applications: ${e.message}")
-                            applicationList 
-                        }
-                    } else {
-                        applicationList
-                    }
-
             
             sortedApplicationList.forEachIndexed { index, applicationInfo ->
                 try {
@@ -278,13 +223,14 @@ class AppsRepository {
 
                     val info =
                             AppInfo(
-                                    safeLoadAppLabel(applicationInfo),
+                                    if (owner == 0) label else "$label #${owner + 1}",
                                     safeLoadAppIcon(
                                             applicationInfo
                                     ), 
                                     applicationInfo.packageName,
                                     applicationInfo.sourceDir ?: "",
-                                    false
+                                    false,
+                                    owner
                             )
 
                     appInfoList.add(info)
@@ -452,7 +398,7 @@ class AppsRepository {
             if (result.success) {
                 updateAppSortList(target, packageName, true)
                 scanUser()
-                resultLiveData.postValue(App.getContext().getString(R.string.clone_success, target))
+                resultLiveData.postValue(App.getContext().getString(R.string.clone_success, target + 1))
             } else {
                 resultLiveData.postValue(App.getContext().getString(R.string.clone_fail, result.msg))
             }
@@ -466,7 +412,6 @@ class AppsRepository {
 
     fun launchApk(packageName: String, userId: Int, launchLiveData: MutableLiveData<Boolean>) {
         try {
-            AppManager.mBlackBoxLoader.stopOthers(packageName, userId)
             val result = BlackBoxCore.get().launchApk(packageName, userId)
             launchLiveData.postValue(result)
         } catch (e: Exception) {

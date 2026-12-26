@@ -5,7 +5,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackboxa.app.AppManager
 
 
 class ShortcutActivity:AppCompatActivity() {
@@ -18,7 +17,6 @@ class ShortcutActivity:AppCompatActivity() {
 
         lifecycleScope.launch {
             if (pkg != null) {
-                AppManager.mBlackBoxLoader.stopOthers(pkg, userID)
                 BlackBoxCore.get().launchApk(pkg,userID)
             }
             finish()

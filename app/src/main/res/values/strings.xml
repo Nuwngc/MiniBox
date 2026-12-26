@@ -68,8 +68,6 @@
     <string name="disable_gms_hint">Xóa môi trường dịch vụ Google hiện tại? Dữ liệu dịch vụ Google sẽ bị xóa.</string>
     <string name="no_gms">Máy này không có dịch vụ Google.</string>
     <string name="app_clone">Nhân bản</string>
-    <string name="clone_success">Đã nhân bản sang không gian %d (vuốt ngang để xem)</string>
+    <string name="clone_success">Đã tạo bản sao #%d</string>
     <string name="clone_fail">Nhân bản thất bại: %s</string>
-    <string name="economy_mode">Chế độ tiết kiệm</string>
-    <string name="economy_mode_summary">Mỗi lúc chỉ chạy một ứng dụng, tự tắt các ứng dụng và bản sao khác</string>
 </resources>

@@ -281,11 +281,9 @@ class MainActivity : LoadingActivity() {
 
     private fun initViewPager() {
         try {
-            val userList = BlackBoxCore.get().users
-            userList.forEach { fragmentList.add(AppsFragment.newInstance(it.id)) }
-
-            currentUser = userList.firstOrNull()?.id ?: 0
-            fragmentList.add(AppsFragment.newInstance(userList.size))
+            currentUser = 0
+            fragmentList.add(AppsFragment.newInstance(0))
+            viewBinding.dotsIndicator.visibility = android.view.View.GONE
 
             mViewPagerAdapter = ViewPagerAdapter(this)
             mViewPagerAdapter.replaceData(fragmentList)
@@ -342,34 +340,38 @@ class MainActivity : LoadingActivity() {
     }
 
     fun scanUser() {
+        // Mọi bản sao nằm chung một màn hình nên không thêm tab
+        refreshRunning()
+    }
+
+    private val runningHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val runningTick = object : Runnable {
+        override fun run() {
+            refreshRunning()
+            runningHandler.postDelayed(this, 2000)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runningHandler.post(runningTick)
+    }
+
+    override fun onPause() {
+        runningHandler.removeCallbacks(runningTick)
+        super.onPause()
+    }
+
+    private fun refreshRunning() {
         try {
-            val userList = BlackBoxCore.get().users
-
-            if (fragmentList.size == userList.size) {
-                fragmentList.add(AppsFragment.newInstance(fragmentList.size))
-            } else if (fragmentList.size > userList.size + 1) {
-                fragmentList.removeLast()
-            }
-
-            mViewPagerAdapter.notifyDataSetChanged()
+            RunningPanel.refresh(this, viewBinding.runningScroll, viewBinding.runningList)
         } catch (e: Exception) {
-            Log.e(TAG, "Error in scanUser: ${e.message}")
+            Log.e(TAG, "refreshRunning: ${e.message}")
         }
     }
 
     private fun updateUserRemark(userId: Int) {
-        try {
-            var remark =
-                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", "Không gian $userId")
-            if (remark.isNullOrEmpty()) {
-                remark = "Không gian $userId"
-            }
-
-            viewBinding.toolbarLayout.toolbar.subtitle = remark
-        } catch (e: Exception) {
-            Log.e(TAG, "Error updating user remark: ${e.message}")
-            viewBinding.toolbarLayout.toolbar.subtitle = "Không gian $userId"
-        }
+        viewBinding.toolbarLayout.toolbar.subtitle = null
     }
 
     private val apkPathResult =

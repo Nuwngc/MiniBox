@@ -14,12 +14,6 @@
 
 
         <SwitchPreferenceCompat
-                app:key="economy_mode"
-                android:defaultValue="true"
-                app:title="@string/economy_mode"
-                app:summary="@string/economy_mode_summary" />
-
-        <SwitchPreferenceCompat
                 app:key="root_hide"
                 app:title="@string/hide_root" />
 

@@ -25,29 +25,6 @@ class BlackBoxLoader {
 
     private var mDisableFlagSecure by AppSharedPreferenceDelegate(App.getContext(), false)
 
-    private var mEconomyMode by AppSharedPreferenceDelegate(App.getContext(), true)
-
-    fun setEconomyMode(enable: Boolean) {
-        mEconomyMode = enable
-    }
-
-    /** Chế độ tiết kiệm: dừng mọi ứng dụng/bản sao khác trước khi mở. */
-    fun stopOthers(packageName: String, userId: Int) {
-        if (!mEconomyMode) return
-        try {
-            val core = BlackBoxCore.get()
-            core.users.forEach { user ->
-                core.getInstalledApplications(0, user.id)?.forEach { app ->
-                    if (app.packageName != packageName || user.id != userId) {
-                        core.stopPackage(app.packageName, user.id)
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "stopOthers: ${e.message}")
-        }
-    }
-
     fun hideRoot(): Boolean {
         return try {
             mHideRoot
